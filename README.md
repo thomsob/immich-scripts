@@ -39,6 +39,8 @@ original match only when exactly one non-thumbnail has the same normalized
 filename stem. Matched thumbnails go into `to-be-deleted`; thumbnails without
 a unique match go into `possible-to-be-deleted`. All images smaller than
 1,000,000 bytes go into `small images album`, including any thumbnails.
+Assets without available file-size metadata are skipped from that album and
+reported as a warning.
 
 Review the preview, then pass `--apply` to create or update those albums. The
 script does not delete assets.

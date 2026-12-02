@@ -74,8 +74,18 @@ def find_small_images(assets):
     return {
         asset["id"]
         for asset in assets
-        if int(asset["fileSizeInByte"]) < SMALL_IMAGE_MAX_BYTES
+        if (file_size := image_file_size(asset)) is not None
+        and file_size < SMALL_IMAGE_MAX_BYTES
     }
+
+
+def image_file_size(asset):
+    file_size = asset.get("fileSizeInByte")
+    if file_size is None:
+        exif_info = asset.get("exifInfo")
+        if isinstance(exif_info, dict):
+            file_size = exif_info.get("fileSizeInByte")
+    return int(file_size) if file_size is not None else None
 
 
 def run(url, key, apply):
@@ -118,6 +128,13 @@ def run(url, key, apply):
         },
         ALBUM_NAMES["small"]: find_small_images(assets),
     }
+    missing_size_count = sum(image_file_size(asset) is None for asset in assets)
+    if missing_size_count:
+        print(
+            f"Warning: file size unavailable for {missing_size_count} image(s); "
+            f"skipped from {ALBUM_NAMES['small']!r}.",
+            file=sys.stderr,
+        )
 
     for asset_id, match_id in sorted(
         matches.items(), key=lambda item: assets_by_id[item[0]]["originalFileName"].casefold()

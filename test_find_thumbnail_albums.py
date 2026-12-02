@@ -54,6 +54,15 @@ class ThumbnailMatchingTests(unittest.TestCase):
 
         self.assertEqual(find_small_images(assets), {"below"})
 
+    def test_small_images_reads_size_from_exif_info(self):
+        assets = [
+            {"id": "below", "exifInfo": {"fileSizeInByte": 999_999}},
+            {"id": "at-limit", "exifInfo": {"fileSizeInByte": 1_000_000}},
+            {"id": "unknown", "exifInfo": {"fileSizeInByte": None}},
+        ]
+
+        self.assertEqual(find_small_images(assets), {"below"})
+
 
 if __name__ == "__main__":
     unittest.main()
